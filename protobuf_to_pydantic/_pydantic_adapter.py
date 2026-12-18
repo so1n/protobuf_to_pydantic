@@ -11,8 +11,7 @@ is_v1: bool = VERSION.startswith("1.")
 if is_v1:
     from functools import partial
 
-    from pydantic import BaseConfig, root_validator, validator
-    from pydantic.datetime_parse import parse_duration as parse_duration
+    from pydantic import BaseConfig, datetime_parse, root_validator, validator
     from pydantic.fields import ModelField as FieldInfo  # type: ignore[attr-defined]
     from pydantic.fields import Undefined as PydanticUndefined  # type: ignore[attr-defined]
 
@@ -26,6 +25,7 @@ if is_v1:
     GetJsonSchemaHandler = None
 
     PydanticUndefinedType = type(PydanticUndefined)
+    parse_duration = datetime_parse.parse_duration
 
     def get_model_config_value(model: Type[BaseModel], key: str) -> Any:
         return getattr(model.Config, key)  # type: ignore[attr-defined]
