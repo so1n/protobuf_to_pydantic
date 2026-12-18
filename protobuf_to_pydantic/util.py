@@ -32,6 +32,9 @@ class Timedelta(timedelta):
         if isinstance(v, timedelta):
             return v
         elif isinstance(v, str):
+            # Delegate ISO 8601 durations to Pydantic before parsing numeric seconds.
+            if re.match(r"[+-]?PT?\d", v):
+                return _pydantic_adapter.parse_duration(v)
             if v.endswith("s") and v[:-1].isdigit():
                 v = v[:-1]
             v = float(v)

@@ -12,6 +12,7 @@ if is_v1:
     from functools import partial
 
     from pydantic import BaseConfig, root_validator, validator
+    from pydantic.datetime_parse import parse_duration as parse_duration
     from pydantic.fields import ModelField as FieldInfo  # type: ignore[attr-defined]
     from pydantic.fields import Undefined as PydanticUndefined  # type: ignore[attr-defined]
 
@@ -56,6 +57,9 @@ if is_v1:
         return validator(field_name, **kwargs)
 
 else:
+    from datetime import timedelta
+
+    from pydantic import TypeAdapter
     from pydantic import field_validator as _field_validator
     from pydantic import model_validator as _model_validator
     from pydantic.fields import FieldInfo, PydanticUndefined  # type: ignore
@@ -70,6 +74,7 @@ else:
 
     NoArgAnyCallable = Callable[[], Any]
     PydanticUndefinedType = type(PydanticUndefined)
+    parse_duration = TypeAdapter(timedelta).validate_python
 
     def get_model_config_value(model: Type[BaseModel], key: str) -> Any:
         return model.model_config.get(key)
